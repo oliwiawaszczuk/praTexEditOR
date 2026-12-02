@@ -17,7 +17,7 @@ jobs:
         include:
           - os: macos-15 # Apple Silicon (macos-14 is retired)
             triple: aarch64-apple-darwin
-            bundles: app
+            bundles: dmg
             system: macOS
           - os: windows-latest
             triple: x86_64-pc-windows-msvc
@@ -91,7 +91,7 @@ jobs:
           N=praTexEditOR-${{ matrix.system }}
           mkdir -p dist
           case "${{ runner.os }}" in
-            macOS) ditto -c -k --keepParent "$B/macos/praTexEditOR.app" "dist/$N.zip" ;;
+            macOS) cp "$B"/dmg/*.dmg "dist/$N.dmg" ;;
             Windows)
               cp "$B"/nsis/*.exe "dist/$N-Setup.exe"
               cp "$B"/msi/*.msi "dist/$N.msi" ;;
