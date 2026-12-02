@@ -3,6 +3,9 @@
   // (detected installations with versions), copy PDF next to the main file, Tectonic
   // package cache (size, clear). Projects can override the engine (PDF bar → ⋯).
   import { onMount } from "svelte";
+  import { keysOf } from "#lib/core/commands.svelte.ts";
+  import { formatKeys } from "#lib/core/keys.ts";
+  import { openUrl, texDist } from "#lib/core/os.ts";
   import { getSetting, setSetting } from "#lib/core/appSettings.svelte.ts";
   import { call, inTauri } from "#lib/core/tauri.ts";
   import { ENGINES, type EngineId } from "#lib/build/build.svelte.ts";
@@ -27,6 +30,7 @@
   const engine = $derived(getSetting<EngineId>("build.engine", "tectonic"));
   const copyPdf = $derived(getSetting("build.copyPdf", false));
   const DELAYS = [0, 200, 600, 1500];
+  const tex = texDist();
   const live = $derived(getSetting("build.live", true));
   const fullMs = $derived(getSetting("build.fullMs", 2000));
   const FULLS = [1000, 2000, 4000, 8000];
@@ -113,7 +117,7 @@
       <div class="row">
         <Icon name="pause" size={16} />
         <span class="k">Pełna kompilacja po przerwie</span>
-        <span class="hint">po ostatniej zmianie; ⌘S robi ją od razu</span>
+        <span class="hint">po ostatniej zmianie; {formatKeys(keysOf("build.compile") ?? "mod+s")} robi ją od razu</span>
         {@render reset("build.fullMs", 2000, fullMs)}
         <div class="seg">
           {#each FULLS as d (d)}
@@ -141,7 +145,7 @@
       <button class="eng" class:on={engine === e.id} class:missing={engines !== null && !v} onclick={() => setSetting("build.engine", e.id)}>
         <span class="name"><Icon name={e.id === "tectonic" ? "engine" : "cpu"} size={15} /> {e.label}</span>
         <span class="ver">
-          {#if engines === null}…{:else if v}{v}{:else if e.id === "tectonic"}brak binarki{:else}brak (latexmk + TeX Live){/if}
+          {#if engines === null}…{:else if v}{v}{:else if e.id === "tectonic"}brak binarki{:else}brak (latexmk + {tex.name}){/if}
         </span>
         {#if e.id === "tectonic"}<span class="tag">wbudowany</span>{/if}
       </button>
@@ -149,9 +153,14 @@
   </div>
   <p class="note">
     Tectonic (XeTeX) jest w aplikacji i sam dociąga pakiety. pdfLaTeX / XeLaTeX / LuaLaTeX idą przez
-    <code>latexmk</code> z systemowego TeX Live — przydatne, gdy szablon uczelni wymaga pdfLaTeX.
+    <code>latexmk</code> z systemowej dystrybucji TeX — przydatne, gdy szablon uczelni wymaga pdfLaTeX.
     Pliki pośrednie zawsze trafiają do cache aplikacji, nie do folderu projektu.
   </p>
+  {#if engines && !engines.tex.latexmk}
+    <p class="note">
+      Brak latexmk: zainstaluj <button class="link" onclick={() => openUrl(tex.url)}>{tex.name}</button> ({tex.hint}).
+    </p>
+  {/if}
 
   <div class="head"><span>Cache Tectonic</span></div>
   <div class="card">
@@ -292,6 +301,15 @@
     font-size: var(--fs-xs);
     line-height: 1.6;
     color: var(--text-dim-3);
+  }
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
   }
   code {
     font-family: var(--font);

@@ -169,7 +169,7 @@
     color: var(--text-strong);
   }
   .chip code {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font);
     font-size: 10.5px;
     color: var(--text-dim-2);
   }

@@ -214,7 +214,7 @@ function indexSource(ctx: CompletionContext): CompletionResult | Promise<Complet
     return call<{ path: string; dir: boolean }[]>("fs_files", { pid: project.id })
       .then((es) => {
         const base = project.main?.replace(/[\\/][^\\/]*$/, "") ?? project.roots[0];
-        const rel = (p: string) => (p.startsWith(base + "/") ? p.slice(base.length + 1) : p);
+        const rel = (p: string) => (p.startsWith(base + "/") || p.startsWith(base + "\\") ? p.slice(base.length + 1).replaceAll("\\", "/") : p);
         const options: Completion[] = es
           .filter((e) => !e.dir && (images ? IMAGE.test(e.path) : /\.tex$/i.test(e.path)))
           .map((e) => {

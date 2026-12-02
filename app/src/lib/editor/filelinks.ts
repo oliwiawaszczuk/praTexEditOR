@@ -7,6 +7,7 @@ import { RangeSetBuilder, type EditorState } from "@codemirror/state";
 import { Decoration, ViewPlugin, type DecorationSet, type EditorView, type ViewUpdate } from "@codemirror/view";
 import { currentProject } from "#lib/core/projects.svelte.ts";
 import { call } from "#lib/core/tauri.ts";
+import { formatKeys } from "#lib/core/keys.ts";
 import { showCol } from "#lib/tabs/projekt/layout.svelte.ts";
 import { toast } from "#lib/ui/toast.svelte.ts";
 import { editor } from "./bridge.svelte.ts";
@@ -66,14 +67,16 @@ async function resolve(link: FileLink, pid: string, current: string | null): Pro
   const project = currentProject();
   if (!project) return null;
   const es = await call<{ path: string; dir: boolean }[]>("fs_files", { pid });
-  const files = new Set(es.filter((e) => !e.dir).map((e) => e.path));
+  // Windows paths use `\`, the LaTeX argument `/`: look up in one form, answer the real path.
+  const norm = (p: string) => p.replaceAll("\\", "/");
+  const files = new Map(es.filter((e) => !e.dir).map((e) => [norm(e.path), e.path]));
   const dirOf = (p: string) => p.replace(/[\\/][^\\/]*$/, "");
   const bases = [project.main ? dirOf(project.main) : null, current ? dirOf(current) : null, ...project.roots].filter((b): b is string => !!b);
   const exts = link.kind === "tex" ? ["", ".tex"] : link.kind === "bib" ? ["", ".bib"] : IMAGE_EXT;
   for (const base of bases) {
     for (const ext of exts) {
-      const p = `${base}/${link.arg.replace(/^\.\//, "")}${ext}`;
-      if (files.has(p)) return p;
+      const p = files.get(norm(`${base}/${link.arg.replace(/^\.\//, "")}${ext}`));
+      if (p) return p;
     }
   }
   return null;
@@ -102,7 +105,7 @@ function marks(view: EditorView): DecorationSet {
       pos = line.to + 1;
       if (seen.has(line.from)) continue;
       seen.add(line.from);
-      for (const l of linksOnLine(line.text, line.from)) b.add(l.from, l.to, Decoration.mark({ class: "cm-file-link", attributes: { title: "⌘+klik: otwórz plik" } }));
+      for (const l of linksOnLine(line.text, line.from)) b.add(l.from, l.to, Decoration.mark({ class: "cm-file-link", attributes: { title: `${formatKeys("mod")}+klik: otwórz plik` } }));
     }
   }
   return b.finish();

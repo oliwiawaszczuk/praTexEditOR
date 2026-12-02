@@ -57,15 +57,16 @@ impl Repo {
         path.map(|p| self.add(p)).or_else(|| self.scope())
     }
     pub fn workdir_path(&self) -> PathBuf {
-        self.repo.workdir().map(Path::to_path_buf).unwrap_or_default()
+        // libgit2 gives "C:/x/proj/" (trailing slash, `/` on Windows): rebuild as a native path.
+        self.repo.workdir().map(|p| p.components().collect()).unwrap_or_default()
     }
 }
 
 /// The first repository found from `root` upwards (the folder itself, then its parents).
 pub(crate) fn discover(root: &Path) -> Option<Repo> {
     let repo = Repository::discover(root).ok()?;
-    let work = repo.workdir()?.canonicalize().ok()?;
-    let rel = root.canonicalize().ok()?.strip_prefix(&work).ok()?.to_path_buf();
+    let work = dunce::canonicalize(repo.workdir()?).ok()?;
+    let rel = dunce::canonicalize(root).ok()?.strip_prefix(&work).ok()?.to_path_buf();
     let parts: Vec<String> = rel.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
     let prefix = if parts.is_empty() { String::new() } else { format!("{}/", parts.join("/")) };
     Some(Repo::new(repo, &prefix))

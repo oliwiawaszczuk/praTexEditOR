@@ -15,7 +15,7 @@ use crate::projects::registry::Projects;
 
 fn check_rel(p: &str) -> CmdResult<&Path> {
     let path = Path::new(p);
-    let bad = p.is_empty() || path.is_absolute() || path.components().any(|c| matches!(c, Component::ParentDir | Component::Prefix(_)));
+    let bad = p.is_empty() || path.is_absolute() || path.components().any(|c| matches!(c, Component::ParentDir | Component::Prefix(_) | Component::RootDir));
     if bad {
         return Err("Niepoprawna ścieżka".into());
     }

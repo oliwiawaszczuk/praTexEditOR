@@ -24,10 +24,10 @@
 
   function rel(d: string): string {
     const p = currentProject();
-    const root = p?.roots.find((r) => d === r || d.startsWith(r + "/"));
+    const root = p?.roots.find((r) => d === r || d.startsWith(r + "/") || d.startsWith(r + "\\"));
     if (!p || !root) return d;
-    const name = root.split("/").pop() ?? root;
-    return d === root ? `${name}/` : `${name}/${d.slice(root.length + 1)}/`;
+    const name = root.split(/[\\/]/).pop() ?? root;
+    return d === root ? `${name}/` : `${name}/${d.slice(root.length + 1).replaceAll("\\", "/")}/`;
   }
 
   function ok(): void {

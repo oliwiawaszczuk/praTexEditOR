@@ -619,7 +619,7 @@
     padding-right: 4px;
     font-size: 10px;
     font-weight: 700;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font);
     color: var(--accent);
   }
   .gm.added {

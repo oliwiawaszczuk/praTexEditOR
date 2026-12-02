@@ -3,6 +3,7 @@
   // is compared. Click = one commit; ⌘/Ctrl/Shift-click a second one = compare the two;
   // "do stanu roboczego" compares a commit with what is on disk now.
   import type { GitStore } from "#lib/git/git.svelte.ts";
+  import { formatKeys } from "#lib/core/keys.ts";
   import { fileKind, kindColor } from "#lib/tree/kinds.ts";
   import { openMenu } from "#lib/ui/contextMenu.svelte.ts";
   import Icon from "#lib/ui/Icon.svelte";
@@ -102,7 +103,7 @@
           <button class:on={git.vsWork} onclick={() => git.setVsWork(true)}>Do stanu roboczego</button>
         </span>
       {:else}
-        <span class="hint">Wybierz commit. <kbd>⌘</kbd>-klik drugiego porówna oba.</span>
+        <span class="hint">Wybierz commit. <kbd>{formatKeys("mod")}</kbd>-klik drugiego porówna oba.</span>
       {/if}
       {#if git.files.length}<span class="cnt">{git.files.length}</span>{/if}
     </div>
@@ -265,7 +266,7 @@
     text-overflow: ellipsis;
   }
   code {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font);
     font-size: 10.5px;
   }
   .cmp {
@@ -402,7 +403,7 @@
     border-radius: 4px;
     font-size: 10.5px;
     font-weight: 700;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font);
     color: var(--accent);
     background: var(--accent-a10);
   }

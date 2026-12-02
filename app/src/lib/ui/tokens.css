@@ -79,7 +79,8 @@
   --pdf-skeleton: #ececec;
   --pdf-skeleton-shine: #f8f8f8;
 
-  --font: "JetBrains Mono", ui-monospace, monospace;
+  /* ui-monospace is Safari-only: WebView2 (Windows) and WebKitGTK need named fallbacks. */
+  --font: "JetBrains Mono", ui-monospace, Menlo, "Cascadia Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
   --fs-xs: 0.66rem;
   --fs-sm: 0.72rem;
   --fs-md: 0.78rem;

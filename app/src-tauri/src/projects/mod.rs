@@ -36,7 +36,7 @@ impl From<Project> for ProjectView {
 }
 
 fn canonical_dir(p: &Path) -> CmdResult<PathBuf> {
-    let c = p.canonicalize().map_err(|_| "Folder nie istnieje".to_string())?;
+    let c = dunce::canonicalize(p).map_err(|_| "Folder nie istnieje".to_string())?;
     if c.is_dir() {
         Ok(c)
     } else {

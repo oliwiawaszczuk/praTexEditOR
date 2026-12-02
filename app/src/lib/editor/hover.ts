@@ -12,7 +12,11 @@ async function find(pid: string, arg: string): Promise<string | null> {
   const es = await call<{ path: string; dir: boolean }[]>("fs_files", { pid });
   const want = "/" + arg.replace(/^\.\//, "");
   const bare = RASTER.test(arg) ? null : want;
-  const hit = es.find((e) => !e.dir && RASTER.test(e.path) && (e.path.endsWith(want) || (bare && e.path.replace(/\.\w+$/, "").endsWith(bare))));
+  // Windows paths use `\`, the LaTeX argument `/`: compare in one form.
+  const hit = es.find((e) => {
+    const p = e.path.replaceAll("\\", "/");
+    return !e.dir && RASTER.test(p) && (p.endsWith(want) || (bare && p.replace(/\.\w+$/, "").endsWith(bare)));
+  });
   return hit?.path ?? null;
 }
 

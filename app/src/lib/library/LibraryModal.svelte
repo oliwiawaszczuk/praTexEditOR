@@ -3,6 +3,7 @@
   // tick several, insert \cite{a,b} (⇧↵ opens the entry in its .bib); "Galeria" —
   // thumbnails of the project's images, click / ↵ inserts \includegraphics.
   import { tick } from "svelte";
+  import { formatKeys } from "#lib/core/keys.ts";
   import { currentProject } from "#lib/core/projects.svelte.ts";
   import { call, protoUrl } from "#lib/core/tauri.ts";
   import { editor } from "#lib/editor/bridge.svelte.ts";
@@ -149,7 +150,7 @@
           {#each entries as b, i (uid(b))}
             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
             <div class="row" class:sel={i === sel} onmousemove={() => (sel = i)} onclick={() => (ticked.size ? toggle(b) : (sel = i, confirm(false)))}>
-              <button class="box" class:on={ticked.has(b.key)} use:tip={"Zaznacz (⌘Spacja)"} onclick={(e) => (e.stopPropagation(), toggle(b))}>
+              <button class="box" class:on={ticked.has(b.key)} use:tip={{ label: "Zaznacz", keys: "mod+space" }} onclick={(e) => (e.stopPropagation(), toggle(b))}>
                 {#if ticked.has(b.key)}<Icon name="check" size={12} />{/if}
               </button>
               <div class="txt">
@@ -174,7 +175,7 @@
       </div>
       <div class="foot">
         <span><kbd>↑↓</kbd> wybór</span>
-        {#if kind === "bib"}<span><kbd>⌘Spacja</kbd> zaznacz</span><span><kbd>↵</kbd> wstaw</span><span><kbd>⇧↵</kbd> otwórz w .bib</span>{:else}<span><kbd>←→</kbd></span><span><kbd>↵</kbd> wstaw</span>{/if}
+        {#if kind === "bib"}<span><kbd>{formatKeys("mod+space")}</kbd> zaznacz</span><span><kbd>↵</kbd> wstaw</span><span><kbd>{formatKeys("shift+enter")}</kbd> otwórz w .bib</span>{:else}<span><kbd>←→</kbd></span><span><kbd>↵</kbd> wstaw</span>{/if}
         <span><kbd>Esc</kbd></span>
       </div>
     </div>

@@ -22,6 +22,7 @@
   import { closeProject, currentProject, flushProject, leaveProject, loadProjects, openProject, projects, restoreLastProject } from "#lib/core/projects.svelte.ts";
   import { call, onCloseRequested, onExternalOpen, onOsDrag, onProjectMenu } from "#lib/core/tauri.ts";
   import { linkProject, openInBada, openRefAt } from "#lib/bada/bada.ts";
+  import { askPyta, startPyta } from "#lib/pyta/pyta.ts";
   import ColorPopupHost from "#lib/ui/ColorPopupHost.svelte";
   import ContextMenuHost from "#lib/ui/ContextMenuHost.svelte";
   import ProjectChip from "#lib/ui/ProjectChip.svelte";
@@ -182,20 +183,46 @@
         })();
       },
     },
-    { id: "app.bada.open", title: "praBada: otwórz projekt", icon: "link", group: "praBada", keywords: "badania", run: () => (project ? void openInBada() : false) },
-    { id: "app.bada.link", title: "praBada: połącz z projektem…", icon: "link", group: "praBada", run: () => (project ? void linkProject() : false) },
-    {
-      id: "app.bada.ref",
-      title: "praBada: skocz do [[ID]] z tej linii",
-      icon: "link",
-      keys: "mod+alt+b",
-      when: "editorFocus",
-      group: "praBada",
-      run: () => (project ? void openRefAt(editor()?.cursor()?.text ?? null) : false),
-    },
     { id: "app.quickOpen", title: "Szybkie otwieranie pliku", icon: "search", keys: "mod+p", group: "Okno", run: () => (project ? openPalette("") : false) },
     { id: "app.shortcuts", title: "Skróty klawiszowe", icon: "help", keys: "?", group: "Okno", run: () => openShortcuts() },
   ]);
+
+  // praBada / praPyta are the author's own apps: their commands exist only where the app is
+  // installed (a public install usually has neither).
+  async function registerLinks(): Promise<void> {
+    const has = await call<{ bada: boolean; pyta: boolean }>("links_status").catch(() => ({ bada: false, pyta: false }));
+    register([
+      ...(has.bada
+        ? [
+            { id: "app.bada.open", title: "praBada: otwórz projekt", icon: "link" as const, group: "praBada", keywords: "badania", run: () => (project ? void openInBada() : false) },
+            { id: "app.bada.link", title: "praBada: połącz z projektem…", icon: "link" as const, group: "praBada", run: () => (project ? void linkProject() : false) },
+            {
+              id: "app.bada.ref",
+              title: "praBada: skocz do [[ID]] z tej linii",
+              icon: "link" as const,
+              keys: "mod+alt+b",
+              when: "editorFocus" as const,
+              group: "praBada",
+              run: () => (project ? void openRefAt(editor()?.cursor()?.text ?? null) : false),
+            },
+          ]
+        : []),
+      ...(has.pyta
+        ? [
+            {
+              id: "app.pyta.ask",
+              title: "praPyta: zapytaj o zaznaczony fragment",
+              icon: "help" as const,
+              keys: "mod+alt+p",
+              when: "editorFocus" as const,
+              group: "praPyta",
+              keywords: "czat pytanie llm",
+              run: () => (project ? void askPyta() : false),
+            },
+          ]
+        : []),
+    ]);
+  }
 
   function onKey(e: KeyboardEvent): void {
     if (boot !== "ready") return;
@@ -235,12 +262,14 @@
 
   onMount(() => {
     void start().then(showExternal);
+    void registerLinks();
     // Editor saves first (it may still write positions into the project state).
     const flushAll = () => leaveProject().then(() => Promise.all([flushAppSettings(), flushProject()])).then(() => {});
     const unsubs = [
       watchEngine(),
       onCloseRequested(flushAll),
       onExternalOpen(() => void showExternal()),
+      startPyta(),
       onOsDrag({ over: osDragOver, leave: osDragLeave, drop: osDrop }),
       onProjectMenu((a) => {
         if (boot !== "ready") return;

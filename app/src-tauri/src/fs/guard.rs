@@ -7,7 +7,7 @@ use crate::projects::registry::Project;
 
 /// Canonical form of `p`, also when `p` does not exist yet (canonical parent + name).
 pub fn canonical(p: &Path) -> Result<PathBuf, String> {
-    if let Ok(c) = p.canonicalize() {
+    if let Ok(c) = dunce::canonicalize(p) {
         return Ok(c);
     }
     let parent = p.parent().ok_or("Niepoprawna ścieżka")?;
@@ -37,12 +37,23 @@ pub fn valid_name(name: &str) -> Result<&str, String> {
         || n == "."
         || n == ".."
         || n.len() > 255
-        || n.chars().any(|c| matches!(c, '/' | '\\' | '\0' | ':' | '*' | '?' | '"' | '<' | '>' | '|') || c.is_control());
+        || n.chars().any(|c| matches!(c, '/' | '\\' | '\0' | ':' | '*' | '?' | '"' | '<' | '>' | '|') || c.is_control())
+        || (cfg!(windows) && windows_reserved(n));
     if bad {
         Err("Niedozwolona nazwa".into())
     } else {
         Ok(n)
     }
+}
+
+/// Names Windows cannot create (devices like `NUL`, also with an extension) or silently
+/// changes (a trailing dot).
+fn windows_reserved(n: &str) -> bool {
+    const DEVICES: [&str; 22] = [
+        "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+    ];
+    let stem = n.split('.').next().unwrap_or(n).trim_end();
+    n.ends_with('.') || DEVICES.iter().any(|d| stem.eq_ignore_ascii_case(d))
 }
 
 #[cfg(test)]
@@ -55,6 +66,8 @@ mod tests {
         for n in ["", " ", "..", "a/b", "a\\b", "a:b", "x?"] {
             assert!(valid_name(n).is_err(), "{n:?}");
         }
+        assert!(windows_reserved("nul.tex") && windows_reserved("Aux") && windows_reserved("a."));
+        assert!(!windows_reserved("auxiliary.tex") && !windows_reserved("con-tekst.tex"));
     }
 
     #[test]
@@ -66,7 +79,7 @@ mod tests {
             id: "x".into(),
             name: "x".into(),
             color: String::new(),
-            roots: vec![root.canonicalize().unwrap()],
+            roots: vec![dunce::canonicalize(&root).unwrap()],
             main: None,
             created_at: 0,
             opened_at: 0,

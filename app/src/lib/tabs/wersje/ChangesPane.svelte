@@ -147,7 +147,7 @@
     color: var(--text-dim-2);
   }
   .sub code {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font);
     font-size: 10.5px;
     color: var(--text-dim-1);
   }
@@ -219,7 +219,7 @@
     border-radius: 5px;
     font-size: 11px;
     font-weight: 700;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font);
     color: var(--accent);
     background: var(--accent-a15);
   }

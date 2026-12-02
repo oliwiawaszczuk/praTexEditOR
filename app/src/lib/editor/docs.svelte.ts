@@ -377,6 +377,29 @@ export class Docs implements EditorBridge {
     return { text: v.state.sliceDoc(sel.from, sel.to), source: `${d.name}:${line}` };
   }
 
+  askContext(): { text: string; path: string; line: number; section: string | null } | null {
+    const v = this.view;
+    const d = this.#inView;
+    if (!v || !d || d.kind !== "text") return null;
+    const doc = v.state.doc;
+    const sel = v.state.selection.main;
+    const first = doc.lineAt(sel.from).number;
+    let text = v.state.sliceDoc(sel.from, sel.to);
+    if (!text.trim()) {
+      let a = first;
+      let b = first;
+      while (a > 1 && doc.line(a - 1).text.trim()) a--;
+      while (b < doc.lines && doc.line(b + 1).text.trim()) b++;
+      text = v.state.sliceDoc(doc.line(a).from, doc.line(b).to);
+    }
+    let section: string | null = null;
+    for (let n = first; n >= 1 && first - n < 3000 && section === null; n--) {
+      const m = /\\(?:chapter|section|subsection|subsubsection)\*?\{([^}]*)\}/.exec(doc.line(n).text);
+      if (m) section = m[1]!.trim();
+    }
+    return { text: text.slice(0, 12000), path: d.path, line: first, section };
+  }
+
   insertAt(body: string, at?: { x: number; y: number }): boolean {
     const v = this.view;
     if (!v || this.#inView?.kind !== "text") return false;

@@ -1,6 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "praTexEditOR",
+  "mainBinaryName": "praTexEditOR",
   "version": "0.0.1",
   "identifier": "com.praoliwia.praTexEditOR",
   "build": {
@@ -32,6 +33,7 @@
     "category": "Productivity",
     "shortDescription": "Edytor LaTeX",
     "externalBin": ["binaries/tectonic"],
+    "macOS": { "signingIdentity": "-" },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

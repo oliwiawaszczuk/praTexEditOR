@@ -6,9 +6,11 @@ mod engine;
 mod fs;
 mod git;
 mod index;
+mod link;
 mod notes;
 mod projects;
 mod protocol;
+mod pyta;
 mod studia;
 mod synctex;
 
@@ -49,7 +51,10 @@ fn app_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             .quit()
             .build()?,
     )?;
-    #[cfg(not(target_os = "macos"))]
+    // GTK renders muda's Quit / Minimize / Maximize as disabled placeholders: own items there.
+    #[cfg(target_os = "linux")]
+    menu.append(&SubmenuBuilder::new(app, "Plik").text("app_quit", "Zakończ").build()?)?;
+    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
     menu.append(&SubmenuBuilder::new(app, "Plik").quit().build()?)?;
     menu.append(
         &SubmenuBuilder::new(app, "Edycja")
@@ -70,7 +75,12 @@ fn app_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             .text("project_all", "Wszystkie projekty")
             .build()?,
     )?;
-    let mut window = SubmenuBuilder::new(app, "Okno").minimize().maximize();
+    let mut window = SubmenuBuilder::new(app, "Okno");
+    window = if cfg!(target_os = "linux") {
+        window.text("win_minimize", "Minimalizuj").text("win_maximize", "Maksymalizuj")
+    } else {
+        window.minimize().maximize()
+    };
     if cfg!(target_os = "macos") {
         window = window.separator().fullscreen();
     }
@@ -121,6 +131,9 @@ pub fn run() {
             boards::board_set,
             bada::bada_send,
             bada::external_pending_take,
+            pyta::pyta_send,
+            pyta::pyta_reply,
+            link::links_status,
             boards::board_asset_add,
             boards::board_asset_from_path,
             boards::board_export_png,
@@ -198,10 +211,21 @@ pub fn run() {
             app.manage(Projects::new(&paths.data));
             app.manage(paths);
             engine::status::start_warmup(app.handle().clone());
+            pyta::start(app.handle());
 
             app.set_menu(app_menu(app.handle())?)?;
             app.on_menu_event(|app, event| {
+                let main = app.get_webview_window("main");
                 let action = match event.id().as_ref() {
+                    // Through the window's close request: unsaved edits are flushed first.
+                    "app_quit" => return drop(main.map(|w| w.close())),
+                    "win_minimize" => return drop(main.map(|w| w.minimize())),
+                    "win_maximize" => {
+                        if let Some(w) = main {
+                            let _ = if w.is_maximized().unwrap_or(false) { w.unmaximize() } else { w.maximize() };
+                        }
+                        return;
+                    }
                     "project_new" => "new",
                     "project_folder" => "folder",
                     "project_all" => "all",
@@ -235,7 +259,10 @@ pub fn run() {
                 let _ = app.emit("close-requested", ());
             }
         }
-        RunEvent::Exit => app.state::<Procs>().kill_all(),
+        RunEvent::Exit => {
+            app.state::<Procs>().kill_all();
+            pyta::stop(app);
+        }
         #[cfg(target_os = "macos")]
         RunEvent::Opened { urls } => bada::opened(app, &urls),
         _ => {}

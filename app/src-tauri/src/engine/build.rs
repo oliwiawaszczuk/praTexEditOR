@@ -247,7 +247,7 @@ fn run_once(app: &AppHandle, pid: &str, opts: &BuildOpts, killer: &Arc<Killer>) 
         engine => {
             let inst = latexmk::detect(false);
             let Some(bin) = inst.latexmk else {
-                return fail("Nie znaleziono latexmk — zainstaluj TeX Live (MacTeX) albo wybierz Tectonic");
+                return fail(format!("Nie znaleziono latexmk — zainstaluj {} albo wybierz Tectonic", crate::core::TEX_DIST));
             };
             let (flag, have, name) = match engine {
                 Engine::Pdflatex => ("-pdf", inst.pdflatex.is_some(), "pdfLaTeX"),

@@ -84,7 +84,7 @@ impl<'a> Resolver<'a> {
         let full = if p.is_absolute() { p.to_path_buf() } else { self.base.join(p) };
         for cand in [full.clone(), PathBuf::from(format!("{}.tex", full.display()))] {
             if cand.is_file() {
-                let c = cand.canonicalize().unwrap_or(cand);
+                let c = dunce::canonicalize(&cand).unwrap_or(cand);
                 return if self.roots.iter().any(|r| c.starts_with(r)) {
                     Frame::Project(c)
                 } else {
@@ -555,7 +555,7 @@ mod tests {
     /// The project from which the fixtures were made: main.tex + rozdzialy/01-metody.tex.
     fn project() -> (tempfile::TempDir, PathBuf) {
         let d = tempfile::tempdir().unwrap();
-        let root = d.path().canonicalize().unwrap();
+        let root = dunce::canonicalize(d.path()).unwrap();
         std::fs::create_dir_all(root.join("rozdzialy")).unwrap();
         std::fs::write(root.join("main.tex"), "x").unwrap();
         std::fs::write(root.join("rozdzialy/01-metody.tex"), "x").unwrap();

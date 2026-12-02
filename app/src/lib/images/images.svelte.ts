@@ -32,6 +32,8 @@ export const imageAsk = (): ImageAsk | null => ask;
 const IMG = /\.(png|jpe?g|pdf|eps|svg|gif|bmp|tiff?|webp)$/i;
 const TEX = /\.tex$/i;
 const norm = (p: string) => p.replace(/\\/g, "/");
+/** The separator a path from Rust uses (`\` on Windows). */
+const sep = (p: string): string => (p.includes("\\") && !p.includes("/") ? "\\" : "/");
 
 /** Relative path from folder `from` to `to` ("/" separators, "../" when needed). */
 export function relPath(from: string, to: string): string {
@@ -104,14 +106,14 @@ async function imgDir(dirs: string[]): Promise<string> {
   const saved = wsGet<string | null>("img.dir", null);
   const subject = studiaSubject();
   // Studia: every subject has its own images/ (a remembered folder of another subject does not count).
-  if (subject) return saved && (saved === subject || saved.startsWith(subject + "/") || saved.startsWith(subject + "\\")) ? saved : `${subject}/images`;
+  if (subject) return saved && (saved === subject || saved.startsWith(subject + "/") || saved.startsWith(subject + "\\")) ? saved : `${subject}${sep(subject)}images`;
   if (saved) return saved;
   const base = mainDir() ?? "";
   for (const n of ["img", "images", "figures", "fig", "obrazy", "rysunki", "grafika"]) {
-    const d = `${base}/${n}`;
+    const d = `${base}${sep(base)}${n}`;
     if (dirs.includes(d)) return d;
   }
-  return `${base}/img`;
+  return `${base}${sep(base)}img`;
 }
 
 function stamp(): string {

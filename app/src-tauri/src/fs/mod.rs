@@ -97,7 +97,7 @@ pub fn fs_rename(reg: State<'_, Projects>, pid: String, path: PathBuf, name: Str
     let p = project(&reg, &pid)?;
     let path = guard::inside(&p, &path)?;
     if guard::is_root(&p, &path) {
-        return Err("Nazwę podpiętego folderu zmień w Finderze".into());
+        return Err(format!("Nazwę podpiętego folderu zmień w {}", crate::core::FILE_MANAGER_IN));
     }
     ops::rename(&path, guard::valid_name(&name)?).map_err(err)
 }

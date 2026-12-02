@@ -3,6 +3,8 @@
   // navigation; a row opens the full editor. The pin puts a note into the floating note pad
   // (FloatingNotePad, over every tab), where Cmd/Ctrl+click on values in the app lands.
   import { onMount, tick } from "svelte";
+  import { keysOf } from "#lib/core/commands.svelte.ts";
+  import { formatKeys } from "#lib/core/keys.ts";
   import Icon from "#lib/ui/Icon.svelte";
   import { confirmAction } from "#lib/ui/dialogs.svelte.ts";
   import { pinnedNoteId, setPadOpen, setPinned } from "#lib/notes/pad.svelte.ts";
@@ -122,7 +124,7 @@
           </div>
           {#if n.preview}<div class="preview">{n.preview}</div>{/if}
           <div class="acts">
-            <button class="ib" class:on={pinnedNoteId() === n.id} title={pinnedNoteId() === n.id ? "Odepnij" : "Przypnij — notatnik nad całą aplikacją (⌘⇧M)"} onclick={(e) => togglePin(n.id, e)}>
+            <button class="ib" class:on={pinnedNoteId() === n.id} title={pinnedNoteId() === n.id ? "Odepnij" : `Przypnij — notatnik nad całą aplikacją (${formatKeys(keysOf("app.notePad") ?? "mod+shift+m")})`} onclick={(e) => togglePin(n.id, e)}>
               <Icon name="pin" size={14} />
             </button>
             <button class="ib del" title="Usuń" onclick={(e) => remove(n, e)}><Icon name="trash" size={14} /></button>

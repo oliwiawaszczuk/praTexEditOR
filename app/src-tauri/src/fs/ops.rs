@@ -177,7 +177,7 @@ pub fn duplicate(path: &Path) -> io::Result<PathBuf> {
 
 /// Show the item selected in Finder / Explorer / the file manager.
 pub fn reveal(path: &Path) -> io::Result<()> {
-    reveal_os(&path.canonicalize().unwrap_or_else(|_| path.to_path_buf()))
+    reveal_os(&dunce::canonicalize(path).unwrap_or_else(|_| path.to_path_buf()))
 }
 
 #[cfg(target_os = "macos")]

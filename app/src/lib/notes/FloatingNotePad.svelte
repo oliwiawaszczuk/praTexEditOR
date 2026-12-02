@@ -2,6 +2,7 @@
   // Floating note pad (⌘⇧M) over every tab: the pinned note, editable, draggable by its
   // header. Position = global UI chrome → app settings.
   import { fly } from "svelte/transition";
+  import { keysOf } from "#lib/core/commands.svelte.ts";
   import { getSetting, setSetting } from "#lib/core/appSettings.svelte.ts";
   import Icon from "#lib/ui/Icon.svelte";
   import { tip } from "#lib/ui/tooltip.svelte.ts";
@@ -54,7 +55,7 @@
     <div class="head" onpointerdown={onDown} onpointermove={onMove} onpointerup={onUp}>
       <Icon name="pin" size={12} />
       <span class="t">{title || "Notatka"}</span>
-      <button class="hb" use:tip={"Zwiń (⌘⇧M)"} onpointerdown={(e) => e.stopPropagation()} onclick={() => setPadOpen(false)}><Icon name="minus" size={13} /></button>
+      <button class="hb" use:tip={{ label: "Zwiń", keys: keysOf("app.notePad") }} onpointerdown={(e) => e.stopPropagation()} onclick={() => setPadOpen(false)}><Icon name="minus" size={13} /></button>
       <button class="hb" use:tip={"Odepnij"} onpointerdown={(e) => e.stopPropagation()} onclick={() => (void flushNote(), setPinned(null))}><Icon name="close" size={13} /></button>
     </div>
     <textarea

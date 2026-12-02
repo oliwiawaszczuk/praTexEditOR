@@ -6,6 +6,7 @@
   import { slide } from "svelte/transition";
   import { keysOf, register, runCommand } from "#lib/core/commands.svelte.ts";
   import { formatKeys } from "#lib/core/keys.ts";
+  import { openPdfLabel } from "#lib/core/os.ts";
   import { currentProject, onLeaveProject, wsGet, wsSet } from "#lib/core/projects.svelte.ts";
   import { call, protoUrl } from "#lib/core/tauri.ts";
   import { getSetting } from "#lib/core/appSettings.svelte.ts";
@@ -220,7 +221,7 @@
       })),
     ];
     openMenu({ clientX: r.right - 220, clientY: r.bottom + 4 }, [
-      { icon: "reveal", label: "Otwórz w Podglądzie", disabled: !rev, run: () => void call("pdf_open_external", { pid }).catch((err) => toast(String(err), { icon: "alert", error: true })) },
+      { icon: "reveal", label: openPdfLabel(), disabled: !rev, run: () => void call("pdf_open_external", { pid }).catch((err) => toast(String(err), { icon: "alert", error: true })) },
       { icon: "trash", label: "Wyczyść pliki kompilacji", disabled: build.busy, run: () => void clean() },
       "sep",
       ...engines,
@@ -260,7 +261,7 @@
       <button class="icon-btn" class:on={vs.fit === "page"} disabled={!rev} use:tip={"Cała strona"} onclick={() => view?.setFit("page")}><Icon name="fitPage" size={15} /></button>
     </div>
     <div class="grp">
-      <button class="icon-btn" disabled={!rev} use:tip={{ label: "Pokaż kursor w PDF (też ⌘+klik w kodzie)", keys: keysOf("sync.toPdf") }} onclick={() => syncToPdf()}><Icon name="target" size={15} /></button>
+      <button class="icon-btn" disabled={!rev} use:tip={{ label: `Pokaż kursor w PDF (też ${formatKeys("mod")}+klik w kodzie)`, keys: keysOf("sync.toPdf") }} onclick={() => syncToPdf()}><Icon name="target" size={15} /></button>
       <button class="icon-btn" class:on={follow} disabled={!rev} use:tip={follow ? "PDF podąża za kursorem (klik: wyłącz)" : "PDF podąża za kursorem"} onclick={() => wsSet("pdf.follow", !follow)}><Icon name="link" size={15} /></button>
     </div>
     <div class="grp">

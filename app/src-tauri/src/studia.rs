@@ -333,7 +333,7 @@ mod tests {
     #[test]
     fn plans_a_subject_and_a_note() {
         let d = tempfile::tempdir().unwrap();
-        let root = std::fs::canonicalize(d.path()).unwrap();
+        let root = dunce::canonicalize(d.path()).unwrap();
         crate::projects::templates::write(crate::projects::templates::find("studia").unwrap(), &root).unwrap();
         let project = project_in(&root);
         let work = root.join("cache");
@@ -364,7 +364,7 @@ mod tests {
     #[ignore]
     fn compiles_a_subject_with_lualatex() {
         let d = tempfile::tempdir().unwrap();
-        let root = std::fs::canonicalize(d.path()).unwrap();
+        let root = dunce::canonicalize(d.path()).unwrap();
         crate::projects::templates::write(crate::projects::templates::find("studia").unwrap(), &root).unwrap();
         let project = project_in(&root);
         let bin = crate::engine::latexmk::detect(false).latexmk.expect("latexmk");

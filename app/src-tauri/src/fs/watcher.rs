@@ -109,7 +109,7 @@ mod tests {
     #[test]
     fn bursts_are_batched_and_noise_ignored() {
         let d = tempfile::tempdir().unwrap();
-        let root = d.path().canonicalize().unwrap();
+        let root = dunce::canonicalize(d.path()).unwrap();
         std::fs::create_dir(root.join("sub")).unwrap();
         std::fs::create_dir(root.join(".git")).unwrap();
         let (tx, rx) = channel();

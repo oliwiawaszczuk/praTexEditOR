@@ -41,6 +41,13 @@ app/src-tauri/src/
                    restore z commita → stary plik do kosza). Celowo BEZ commit/stage w appce; repo szukane w górę drzewa
   bada.rs          klient furtki praBada (`link.sock`, ws.list / open) + `RunEvent::Opened` → `external_pending_take` (plik z „Otwórz w…”); front: `lib/bada/`
                    (projekt ↔ workspace praBada w `wsGet("bada.ws")`, ⌘⌥B = skok do `[[ID]]` z linii). Tu jest źródło prawdy: praBada nigdy nie pisze po `.tex`/`.bib`
+  pyta.rs          praPyta w obie strony: klient (`pyta_send`, ⌘⌥P `app.pyta.ask`: zaznaczenie albo akapit + plik, linia,
+                   najbliższy `\section` z `bridge.askContext`, gotowe pytania w `lib/pyta/pyta.ts`) i własna furtka
+                   `<data>/link.sock`: `insert` (LaTeX przy kursorze jako zwykła edycja, ⌘Z cofa; nigdy zapis na dysk) i
+                   `open` (projekt + plik + linia); strona robi to po zdarzeniu `pyta-insert`/`pyta-open` i odpowiada
+                   `pyta_reply(id, error)`, furtka czeka do 15 s. Appka dalej bez LLM: pyta inna appka
+  link.rs          wspólne dla praBada/praPyta: katalog danych drugiej appki (`path().data_dir()`), `links_status`
+                   (front rejestruje komendy praBada/praPyta tylko gdy appka jest), gniazda Unix (Windows: brak połączeń)
   synctex.rs       doc.synctex.gz → Index (hboxy + punkty słów), forward (plik, linia → prostokąty),
                    inverse (strona, x, y → plik, linia); cache per projekt wg mtime, warm() po kompilacji
   protocol.rs      pratex:// — pdf/<pid> (PDF z cache) i file/<pid>?p= (plik projektu przez guard), Range
@@ -98,6 +105,16 @@ app/src/lib/
 - Tooltip: `use:tip={{ label, keys: "mod+b" }}`; nie dawać tooltipu tam, gdzie podpis już jest widoczny.
 - Animacje nieskończone tylko na widocznych elementach (LoadingBar wyłącza animację, gdy ukryty) — 0 % CPU w spoczynku.
 - Ikona aplikacji: `app/src-tauri/icons/source-original.png` (od właścicielki) → `source.png` (1024², grafika 824² — siatka Apple) → `pnpm tauri icon icons/source.png` (usunąć `android/`, `ios/`). W UI: `static/logo.png` (192²).
+
+## Wieloplatformowość (macOS / Windows / Linux, KONWENCJE)
+
+- Kanoniczne ścieżki tylko `dunce::canonicalize` (zwykłe `canonicalize` daje na Windows `\\?\C:\…`, którego nie rozumie TeX ani Eksplorator).
+- Ścieżki z Rusta mają na Windows `\`: front porównuje/rozcina przez `[\\/]`, ścieżki do LaTeX-a i względne do frontu zawsze z `/`.
+- Nazwy zależne od systemu (Finder/Eksplorator, Podgląd, dystrybucja TeX) tylko przez `core/os.ts` / `core::FILE_MANAGER_IN`, `TEX_DIST`;
+  skrót w tekście UI przez `formatKeys` / `use:tip={{ keys }}`, nigdy „⌘” na sztywno. Czcionka tylko `var(--font)`.
+- Kod `cfg(unix)`/`cfg(windows)` sprawdzać na każdym celu (CI `rust` ma macierz 3 systemów). Lokalnie z Maca (bez linkowania):
+  `CC_<triple>=true AR_<triple>=<atrapa ar>` + atrapa `llvm-rc` (Windows) / `PKG_CONFIG=<atrapa>` (Linux) i
+  `cargo clippy --target x86_64-pc-windows-msvc|x86_64-unknown-linux-gnu --all-targets -- -D warnings` (pusty plik `binaries/tectonic-<triple>`).
 
 ## Projekty i pliki (KONWENCJE)
 

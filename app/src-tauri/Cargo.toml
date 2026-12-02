@@ -29,6 +29,8 @@ flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
 # Import only (Overleaf exports) → decompression, no zopfli encoder.
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 git2 = { version = "0.21.0", default-features = false }
+# canonicalize without the `\\?\` prefix on Windows (TeX engines and Explorer reject it).
+dunce = "1"
 
 # Process-group kill of a cancelled build (latexmk → pdflatex → bibtex).
 [target.'cfg(unix)'.dependencies]

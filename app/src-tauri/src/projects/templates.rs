@@ -282,8 +282,8 @@ pub fn template_files(paths: State<'_, Paths>, id: String) -> CmdResult<Vec<Temp
             .collect());
     }
     let files = disk_dir(&paths, &id).ok_or("Nie ma takiego szablonu")?.join("files");
-    let mut out: Vec<TemplateFile> = walk_dirs(&files, false).into_iter().map(|p| TemplateFile { path: p.to_string_lossy().into_owned(), size: 0, dir: true }).collect();
-    out.extend(walk(&files).into_iter().map(|p| TemplateFile { size: std::fs::metadata(files.join(&p)).map(|m| m.len()).unwrap_or(0), path: p.to_string_lossy().into_owned(), dir: false }));
+    let mut out: Vec<TemplateFile> = walk_dirs(&files, false).into_iter().map(|p| TemplateFile { path: p.to_string_lossy().replace('\\', "/"), size: 0, dir: true }).collect();
+    out.extend(walk(&files).into_iter().map(|p| TemplateFile { size: std::fs::metadata(files.join(&p)).map(|m| m.len()).unwrap_or(0), path: p.to_string_lossy().replace('\\', "/"), dir: false }));
     out.sort_by(|a, b| a.path.cmp(&b.path));
     Ok(out)
 }
@@ -416,7 +416,7 @@ pub fn template_save(reg: State<'_, Projects>, paths: State<'_, Paths>, pid: Str
             }
             std::fs::copy(root.join(f), to)?;
         }
-        let main = project.main.as_ref().and_then(|m| m.strip_prefix(&root).ok()).map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
+        let main = project.main.as_ref().and_then(|m| m.strip_prefix(&root).ok()).map(|p| p.to_string_lossy().replace('\\', "/")).unwrap_or_default();
         write_json(&dir.join("template.json"), &Meta { name, main })
     })();
     if let Err(e) = res {

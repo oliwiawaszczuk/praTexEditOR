@@ -348,7 +348,7 @@
     min-height: 0;
     overflow: auto;
     position: relative;
-    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-family: var(--font);
     font-size: 12px;
   }
   .spacer-box {

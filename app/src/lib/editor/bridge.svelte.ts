@@ -27,6 +27,9 @@ export interface EditorBridge {
   moveCursor(delta: number): void;
   /** Selected text of the visible file with its place (`plik.tex:12`), null when empty. */
   selection(): { text: string; source: string } | null;
+  /** What a question to praPyta is about: the selection (else the paragraph at the cursor),
+   * its file and first line, and the nearest heading above it. Null: no text editor. */
+  askContext(): { text: string; path: string; line: number; section: string | null } | null;
   /** Undo the last edit of the visible file. */
   undo(): void;
   /** File, 1-based line and word (SyncTeX hint) of the cursor in the visible text tab. */

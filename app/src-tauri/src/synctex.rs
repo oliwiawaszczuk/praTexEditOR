@@ -120,7 +120,7 @@ impl Index {
                     let p = Path::new(path);
                     luatex |= p.file_name().is_some_and(|n| n.to_string_lossy().contains("luatex"));
                     let full = if p.is_absolute() { p.to_path_buf() } else { base.join(p) };
-                    if let Ok(c) = full.canonicalize() {
+                    if let Ok(c) = dunce::canonicalize(&full) {
                         if keep(&c) {
                             ix.files.insert(tag, c);
                         }
@@ -382,7 +382,7 @@ mod tests {
     /// \input{rozdzialy/01-metody} on page 1 and \input{rozdzialy/dodatki/a} on page 2.
     fn load(name: &str) -> (Index, PathBuf) {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/synctex");
-        let project = root.join("projekt").canonicalize().unwrap();
+        let project = dunce::canonicalize(root.join("projekt")).unwrap();
         let text = std::fs::read_to_string(root.join(name)).unwrap().replace("$PROJECT", project.to_str().unwrap());
         let keep = |p: &Path| p.starts_with(&project);
         (Index::parse(text.as_bytes(), &project, &keep), project)
